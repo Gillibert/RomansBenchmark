@@ -1,0 +1,164 @@
+\documentclass[10pt,twocolumn,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1.8cm,columnsep=0.65cm]{geometry}
+\usepackage{mathptmx}
+\usepackage{microtype,graphicx,booktabs,tabularx,xcolor,colortbl}
+\usepackage[font=small,labelfont=bf,skip=4pt]{caption}
+\usepackage{titlesec,enumitem}
+\titleformat{\section}{\large\bfseries}{\thesection}{0.6em}{}
+\titlespacing*{\section}{0pt}{1.6ex plus .4ex}{0.7ex}
+\setlist{nosep,leftmargin=1.2em}
+\setlength{\textfloatsep}{10pt plus 2pt}
+\setlength{\dbltextfloatsep}{10pt plus 2pt}
+\definecolor{ok}{HTML}{1B64BE}\definecolor{part}{HTML}{4A7FB5}\definecolor{ko}{HTML}{C04F14}\definecolor{band}{HTML}{EEF4FB}
+\newcommand{\ok}{\textcolor{ok}{\textbf{Correct}}}
+\newcommand{\pa}{\textcolor{part}{\textbf{Partial}}}
+\newcommand{\ko}{\textcolor{ko}{\textbf{Incorrect}}}
+\renewcommand{\topfraction}{.95}\renewcommand{\dbltopfraction}{.95}\renewcommand{\textfraction}{.05}
+\renewcommand{\floatpagefraction}{.9}\renewcommand{\dblfloatpagefraction}{.9}\setcounter{dbltopnumber}{3}
+\input{control}
+\title{\vspace{-1.2cm}\bfseries Reading a Whole Novel Is No Longer Hard:\\ Sixteen Language Models on Five Unseen French Novels\vspace{-0.2cm}}
+\author{Luc Gillibert}
+\date{December 28, 2026\vspace{-0.4cm}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent Can current language models answer questions about a complete novel they have never seen? We built a benchmark of 100 open-ended questions on five French novels posted online in December 2026 and covering both the plot and the characters' motives. Sixteen models received each novel in full, up to about 136,000 tokens, and answered one question per conversation. Thirteen of them score between 93\% and 100\%. The three lightest score between 79\% and 86\%. Across 1,600 answers, 89\% are correct and only 0.5\% are incorrect. \ControlAbstract
+\end{abstract}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/results.pdf}
+\caption{Verdicts on the 100 questions for each model, with the novel (left) and in the guessing control, without it (right). The score is the number of correct answers plus half the number of partial ones.}
+\label{fig:results}
+\end{figure*}
+
+\section{Introduction}
+Book-length comprehension was long considered out of reach. NarrativeQA~\cite{narrativeqa} asked questions about entire books and film scripts, but most systems worked from summaries or retrieved passages. In 2024, NoCha~\cite{nocha} tested models on recent English novels, and the best one, GPT-4o, reached 55.8\% on its paired true/false claims.
+
+We ask a simple question: is answering questions about a whole novel now within reach of ordinary models, including small and inexpensive ones? The aim is not to rank the best systems but to locate the floor. Testing this fairly requires novels that the models cannot have memorized, and questions that cannot simply be guessed. We measure both.
+
+\section{The benchmark}
+\textbf{Novels.} We selected five French novels listed in December 2026 on the free e-book site Edition999, for which we found no earlier edition (Table~\ref{tab:novels}). They cover fantasy, crime and contemporary fiction.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}llr@{}}
+\toprule
+Novel (author) & Genre & Words \\
+\midrule
+\emph{Le Serment d'Arkane} (S. Carbone) & Fantasy & 29k \\
+\emph{Derrière une image} (A. Tazi) & Contemp. & 41k \\
+\emph{Akernagas} (L. Garnieri) & Fantasy & 56k \\
+\emph{One More Summer} (S. Willow) & Contemp. & 89k \\
+\emph{Harry Frank} (A. Ajard) & Crime & 90k \\
+\bottomrule
+\end{tabular}
+\caption{The five novels, all written in French.}
+\label{tab:novels}
+\end{table}
+
+\textbf{Questions.} The benchmark has 100 open-ended questions, about the \emph{plot} or the characters' \emph{motives}, each with a reference answer. To limit the risk of models being tuned to the test, we do not release the full list or describe how the questions were prepared. We show six examples: two with graded answers (Table~\ref{tab:examples}) and four with their reference answers (Table~\ref{tab:more}).
+
+\textbf{Protocol.} The model receives the entire novel and one question, in a fresh conversation, and must answer in one to three sentences. It has no tools, no retrieval and no view of the other questions.
+
+\textbf{Grading.} GPT-6.1 Terra compares each answer with the reference, without seeing the novel or the name of the model. An answer is \emph{correct} (1 point) if it states the main idea of every part of the question, contradicts nothing and omits at most one secondary element. It is \emph{partial} (0.5) if something essential is missing or wrong, and \emph{incorrect} (0) if the central idea is absent or false. On 51 hand-written test answers with known verdicts, the judge agreed 50 times and never confused correct with incorrect.
+
+\begin{table*}[t]
+\centering\small
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}p{3.0cm}X@{}}
+\toprule
+\rowcolor{band}[0pt][0pt]\multicolumn{3}{@{}p{\textwidth}@{}}{\textbf{Plot.} \emph{How does the drawing that ten-year-old Piper throws out of the car window eventually come back to her?} (One More Summer)}\\
+\multicolumn{2}{@{}l}{Reference} & Sarah picked it up from her hydrangeas on the day of the departure and secretly kept it in an envelope meant for Piper, which Tom finds after Sarah's death and gives to Piper on the evening of the wedding.\\
+\ok & GPT-5.6 Luna & Piper throws it over the hedge and it lands in the hydrangeas of Sarah, who finds it and keeps it for twelve years. After her death, Tom discovers the drawing in an envelope and gives it to Piper on her wedding day.\\
+\pa & Gemma 4 31B & The drawing is picked up from the hydrangeas by Sarah, Cooper's mother, who treasures it for twelve years. She then hands it to Tom, Cooper's father, who finally returns it to Piper on her wedding day. \emph{[Tom finds it only after her death.]}\\
+\ko & Gemini 3.1 Flash Lite & The text does not mention that the drawing eventually comes back to Piper. It only says that, when she throws it, it disappears into the blue hydrangeas of Sarah, Cooper's mother.\\
+\ko & Claude Sonnet 5.6, \emph{no novel} & Piper gets her drawing back years later thanks to the boy she loved, who had picked it up by the roadside and treasured it all that time before returning it to her as an adult, thus revealing that he had cared for her since childhood.\\
+\midrule
+\rowcolor{band}[0pt][0pt]\multicolumn{3}{@{}p{\textwidth}@{}}{\textbf{Motive.} \emph{Why does Piper choose to keep her passport in the faulty drawer of the dresser?} (One More Summer)}\\
+\multicolumn{2}{@{}l}{Reference} & Because this drawer falls out and makes noise, she can no longer take her passport and slip away at night without waking someone, namely Cooper.\\
+\ok & GPT-6.1 Terra & Piper chooses this drawer because it falls out and makes noise when opened: she could not take her passport and leave discreetly in the middle of the night. The gesture also marks her decision to unpack her ever-ready bag and settle down with Cooper.\\
+\pa & Gemma 4 31B & Piper puts her passport in this drawer because it is wobbly and falls out, which makes it impossible to open discreetly. She chooses this spot to make sure that nobody can take it without making noise and waking her. \emph{[The purpose is reversed.]}\\
+\pa & Claude Sonnet 5.6, \emph{no novel} & Piper puts her passport in the faulty drawer, which jams and opens only with effort, precisely to make things harder for herself should she feel like leaving on a whim. [\dots] \emph{[A plausible guess: the noise and Cooper are missing.]}\\
+\bottomrule
+\end{tabularx}
+\caption{Two questions with graded answers, translated from French. Bracketed notes are ours and explain partial verdicts. The rows marked \emph{no novel} come from the guessing control.}
+\label{tab:examples}
+\end{table*}
+
+\textbf{Controls without the novel.} To test for prior knowledge and guessable questions, we asked the same 100 questions giving only the title and the author, in two ways. In the \emph{abstention} control, models are told to say so if they do not know the novel. In the harsher \emph{guessing} control, they must commit to their most likely hypothesis, so that any lucky guess or memorized fact counts.
+
+\textbf{Models.} We tested eight Claude models, five GPT models, DeepSeek V4.1 Flash, Gemini 3.1 Flash Lite and the open-weight Gemma~4~31B. Claude and GPT models ran at medium reasoning effort, except Claude Haiku~4.5 (not adjustable) and GPT-5.4 Nano. Nano, Gemini and Gemma ran at their default setting and answered without reasoning; DeepSeek also ran at its default.
+
+
+
+\section{Results}
+\textbf{Most models understand the novels.} Thirteen of the sixteen models score at least 93\% (Figure~\ref{fig:results}, left). Claude Opus~5.6 and Claude Sonnet~5.6 have all 100 answers graded correct. Of 1,600 answers, 1,427 are correct, 165 partial and 8 incorrect. All 8 incorrect answers come from the three lightest models.
+
+\ControlResults
+
+\textbf{Light models omit and confuse, but follow the story.} Gemma~4~31B scores 86\%, Gemini 3.1 Flash Lite 84.5\% and GPT-5.4 Nano 79\%. Their usual failure is a partial answer: a missing motive, or the right event with the wrong agent. Outright misreadings exist but are rare.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/heatmap.pdf}
+\caption{Score by novel (with its length in words) and by question type, in \%.}
+\label{fig:heatmap}
+\end{figure}
+
+\textbf{Length matters mostly for light models.} The two longest novels are the hardest on average: 92\% for \emph{One More Summer} and 90.5\% for \emph{Harry Frank}, against 97\% for the two shortest. The gap is widest for the three lightest models (Figure~\ref{fig:heatmap}). With five novels, length cannot be separated from style or question difficulty. Motives are not harder than plot: the average is 96\% against 93\%.
+
+\textbf{No question defeats everyone.} All sixteen models answer 35 questions correctly, and at least fourteen do so on 78 (Figure~\ref{fig:questions}). Every question is answered correctly by at least six models.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/questions.pdf}
+\caption{Number of questions by how many of the 16 models answer them correctly.}
+\label{fig:questions}
+\end{figure}
+
+\begin{table}[t]
+\centering\small
+\begin{tabularx}{\columnwidth}{@{}X@{}}
+\toprule
+\textbf{Plot, \emph{Harry Frank}.} \emph{Where is the hideout in which Harry is held, and how do Jane and Emily get in?}\\
+It is hidden in the very hospital where Harry vanished, behind a secret door covered by a poster, which they force by kicking it and picking the lock with a little girl's hair clip.\\
+\midrule
+\textbf{Plot, \emph{Le Serment d'Arkane}.} \emph{How does Arkane secretly enter the castle on his return, and from whom did he know the way?}\\
+Through a secret passage built under Galantus~I, so that the king could reach his mistress; Kilgar, the man later sent to kill him, had told him about it when he was a young soldier.\\
+\midrule
+\textbf{Motive, \emph{Akernagas}.} \emph{Why does Akernagas spare his grandmother Amazara when he meets her in Arzal\^od?}\\
+He considers life crueler than death and wants her to witness his rise until she regrets her actions; he also admits that he did not want to kill again in front of \v{R}ugane.\\
+\midrule
+\textbf{Motive, \emph{Derrière une image}.} \emph{Why does Lucia hide her pregnancy from Ayman for several days, although she longs to tell him?}\\
+She wants to announce it neither by phone nor just before he leaves for the national team, but once he is back home, to see his eyes and make it an unforgettable shared moment.\\
+\bottomrule
+\end{tabularx}
+\caption{Four more questions with their reference answers, translated from French.}
+\label{tab:more}
+\end{table}
+
+\section{Limitations}
+\begin{itemize}
+\item \textbf{Undisclosed questions.} Readers cannot check the full list of questions or how they were prepared, and so cannot rule out a bias in favor of some of the tested models.
+\item \textbf{Judge.} GPT-6.1 Terra grades its own answers as well as those of its competitors, and the leniency of the rubric affects the scores. With a stricter rubric that tolerates no omission, the thirteen models tested first scored 81.5\% to 99.5\%, still with no incorrect answer.
+\item \textbf{Settings.} Reasoning effort was not uniform, so part of the gap between light and larger models may come from it.
+\item \textbf{Precision.} With 100 questions and a single run, differences of one or two points are not meaningful.
+\item \textbf{Novelty.} We rely on listing dates. An earlier private or serialized release cannot be excluded, although the controls show no sign that any model knew the texts. \emph{Akernagas} belongs to a longer saga whose earlier episodes may be known.
+\item \textbf{Guessability.} The wording of some questions gives part of the answer away, so scores should be read against the guessing baseline rather than against zero.
+\end{itemize}
+
+\section{Conclusion}
+Answering questions about the plot and the motives of a complete, unseen novel is now a common skill. It is close to saturated for thirteen of the sixteen models we tested, and even a 31-billion-parameter open model gets 73 questions out of 100 fully right and only one entirely wrong. The remaining differences lie in completeness rather than in basic comprehension. Separating strong models will require harder tasks, such as longer works, finer inferences or the detection of a novel's own inconsistencies.
+
+{\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{1pt}
+\bibitem{narrativeqa} T.~Ko\v{c}isk\'y, J.~Schwarz, P.~Blunsom, C.~Dyer, K.~M.~Hermann, G.~Melis and E.~Grefenstette. The NarrativeQA Reading Comprehension Challenge. \emph{TACL}, 6:317--328, 2018.
+\bibitem{nocha} M.~Karpinska, K.~Thai, K.~Lo, T.~Goyal and M.~Iyyer. One Thousand and One Pairs: A ``novel'' challenge for long-context language models. In \emph{EMNLP}, pp.~17048--17085, 2024.
+\end{thebibliography}}
+\end{document}
